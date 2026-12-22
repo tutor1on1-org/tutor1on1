@@ -1,0 +1,86 @@
+name: Web
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          flutter-version: 3.38.7
+          channel: stable
+      - name: Validate website and web shell
+        shell: pwsh
+        run: |
+          python3 scripts/render_website.py --check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/validate_web_shell.ps1
+          . ./scripts/public_release_version_utils.ps1
+          Assert-PublicReleaseVersionMetadata -RepoRoot $PWD.Path
+      - name: Test and build
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          flutter test --no-pub
+          npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright@1.63.0
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          python3 scripts/build_web.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'push'
+        with:
+          name: static-${{ github.sha }}-${{ github.run_attempt }}
+          path: build/static.tar.gz
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  publish:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    concurrency: tutor-web-production
+    environment:
+      name: production
+      url: https://www.tutor1on1.org/agent/
+    permissions:
+      id-token: write
+      actions: read
+    env:
+      ENDPOINT: https://www.tutor1on1.org/_tutor-publish
+    steps:
+      - name: Require successful validation
+        env:
+          RESULT: ${{ needs.build.result }}
+        run: test "$RESULT" = success
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: static-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Publish and verify
+        run: |
+          token=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$ENDPOINT" | jq -er .value)
+          echo "::add-mask::$token"
+          curl -fsS --max-time 210 -H "Authorization: Bearer $token" -H "Content-Type: application/gzip" --data-binary @static.tar.gz "$ENDPOINT"
+          for path in deployment.json agent/release.json; do
+            curl -fsS "https://www.tutor1on1.org/$path?commit=$GITHUB_SHA" | jq -e --arg commit "$GITHUB_SHA" '.commit == $commit'
+          done
+      - name: Report outcome to the publisher
+        if: always()
+        env:
+          RESULT: ${{ job.status }}
+        run: |
+          if [ "$RESULT" != success ]; then RESULT=failure; fi
+          token=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$ENDPOINT" | jq -er .value)
+          echo "::add-mask::$token"
+          curl -fsS --max-time 30 -H "Authorization: Bearer $token" -X POST "$ENDPOINT/$RESULT"

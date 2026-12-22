@@ -1,6 +1,6 @@
 # Tutor1on1 · Agent Tutor
 
-This repository contains the Flutter web client and the eight-language website for [Tutor1on1](https://www.tutor1on1.org/). The [live app](https://www.tutor1on1.org/agent/) runs in Chrome. This snapshot corresponds to version **2.0.8**.
+This repository contains the Flutter web client and the eight-language website for [Tutor1on1](https://www.tutor1on1.org/). The [live app](https://www.tutor1on1.org/agent/) runs in Chrome. The live revision is recorded in the [deployment manifest](https://www.tutor1on1.org/deployment.json).
 
 Students study courses, ask questions, practise, and review saved mistakes. Teachers manage courses, enrolment, and progress. The server runs the tutor and stores learning records. The client displays server state, keeps sign-in information and view preferences in the browser, and sends commands to the API.
 
@@ -11,11 +11,17 @@ Students study courses, ask questions, practise, and review saved mistakes. Teac
 3. Run the relevant checks below. Include the steps you tested and screenshots for visible changes. Remove personal data from any examples.
 4. Open a pull request against [tutor1on1-org/tutor1on1](https://github.com/tutor1on1-org/tutor1on1) on `main`. Describe the problem and the expected behaviour.
 
-Maintainers review contributions for integration into the application. Publishing a snapshot or merging a pull request does not deploy the service.
+## Publish as a collaborator
+
+Collaborators with write access can push directly to `main`. Every push to `main`, including a merged pull request, starts the [Web workflow](https://github.com/tutor1on1-org/tutor1on1/actions/workflows/web.yml). Pull requests run the checks without deploying.
+
+GitHub builds the frontend and website together, runs the tests, and checks Chrome at desktop and phone widths. A passing build of the latest commit publishes automatically. No manual approval or server login is needed. For a rollback, revert the change on `main` and push the revert.
+
+For a version bump, update `pubspec.yaml`, `website/site.js` and [VERSIONING.md](VERSIONING.md) together and regenerate the website. Ordinary fixes can keep the same version. Each deployment has its own commit-based URL.
 
 ## Run and check the client
 
-Use Flutter with web support and Chrome. This snapshot was tested with Flutter 3.38.7. Run these commands from the repository root.
+Use Flutter with web support and Chrome. The workflow is tested with Flutter 3.38.7. Run these commands from the repository root.
 
 ```sh
 flutter pub get
@@ -52,4 +58,4 @@ Include regenerated pages in your pull request.
 
 ## Source and licence
 
-See [VERSIONING.md](VERSIONING.md) for the snapshot and [CHANGELOG.md](CHANGELOG.md) for changes. The application code uses the [Apache License 2.0](LICENSE). Teachers retain rights to their course materials.
+See [VERSIONING.md](VERSIONING.md) for release details and [CHANGELOG.md](CHANGELOG.md) for changes. The application code uses the [Apache License 2.0](LICENSE). Teachers retain rights to their course materials.
