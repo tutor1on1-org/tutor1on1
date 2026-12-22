@@ -1,22 +1,13 @@
-# Public Versioning
+# Agent Tutor versioning
 
-Tutor1on1 ships one Chrome web application:
+The application version comes from [pubspec.yaml](pubspec.yaml). Each public snapshot has its own Git history on GitHub. Its commit ID differs from the source revision used to build the live app.
 
-- `pubspec.yaml` is the only version source.
-- Git tags use `vMAJOR.MINOR.PATCH`.
-- Each release has a deterministic immutable id `vMAJOR.MINOR.PATCH-<commit>`; random ids are reserved for temporary publish transactions.
-- The public entry point is `https://www.tutor1on1.org/app/`.
-- The entry page revalidates, while runtime files use gzip-compressed one-year immutable `/app/releases/<release-id>/` URLs so ordinary refreshes download them only after promotion of a new release.
+## Current snapshot
 
-## Current Public Release
+- Git tag: `v2.0.8`
+- App version: `2.0.8`
+- Corresponding web build: `v2.0.8-eb3061b45d66`
 
-- Git tag: `v1.0.65`
-- App version: `1.0.65`
+The [app launcher](https://www.tutor1on1.org/agent/) loads versioned files from `/agent/releases/<release-id>/`. The API uses protocol 3 and has a separate version. The server source and deployment tools stay private.
 
-## Release Checklist
-
-1. Run `scripts/release_public.ps1` with no arguments for the canonical release.
-2. Let the wrapper derive the tag from `pubspec.yaml`, validate once, and build one service-worker-free Flutter Web candidate.
-3. Require its artifact hash, 6 MiB Chrome core gzip budget, headless-Chrome boot, and production API CORS compatibility before publishing private or public refs.
-4. Promote only that exact candidate and verify the live launcher, immutable compressed runtime assets, service-worker absence, and the exact `release.json` id.
-5. On failure, restore the prior symlink; later rollbacks use `scripts/publish_web_release.ps1 -RollbackTo <release-id>`.
+Public snapshots are published separately from production deployments. A snapshot describes a specific build and can fall behind the live service.

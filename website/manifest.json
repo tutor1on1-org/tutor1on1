@@ -1,11 +1,11 @@
 {
-  "name": "Tutor1on1",
-  "short_name": "Tutor1on1",
+  "name": "Agent Tutor",
+  "short_name": "Agent Tutor",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#f4efe6",
   "theme_color": "#f4efe6",
-  "description": "Tutor1on1 provides personalized tutoring, targeted practice, mistake review, and private progress sync in Chrome.",
+  "description": "Agent Tutor provides personalized tutoring, targeted practice, mistake review, and private progress sync in Chrome.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [

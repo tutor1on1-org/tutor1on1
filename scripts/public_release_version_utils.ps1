@@ -40,7 +40,7 @@ function Get-PublicReleaseVersionInfo {
     DisplayVersion = $displayVersion
     BuildNumber    = $buildNumber
     ReleaseTag     = "v$displayVersion"
-    ReleaseName    = "Tutor1on1 v$displayVersion"
+    ReleaseName    = "Agent Tutor v$displayVersion"
   }
 }
 
@@ -53,7 +53,7 @@ function Get-PublicWebReleaseInfo {
   $versionInfo = Get-PublicReleaseVersionInfo -RepoRoot $RepoRoot
   return [pscustomobject]@{
     VersionInfo = $versionInfo
-    AppUrl      = 'https://www.tutor1on1.org/app/'
+    AppUrl      = 'https://www.tutor1on1.org/agent/'
   }
 }
 
@@ -90,14 +90,7 @@ function Get-PublicReleaseDocumentPaths {
     [string]$RepoRoot
   )
 
-  $publicReadmePath = Join-Path $RepoRoot 'PUBLIC_CLIENT_README.md'
-  if (-not (Test-Path -LiteralPath $publicReadmePath)) {
-    $publicReadmePath = Join-Path $RepoRoot 'README.md'
-  }
-  return @(
-    $publicReadmePath,
-    (Join-Path $RepoRoot 'VERSIONING.md')
-  )
+  return @((Join-Path $RepoRoot 'VERSIONING.md'))
 }
 
 function Get-PublicReleaseDocumentRules {
@@ -108,30 +101,18 @@ function Get-PublicReleaseDocumentRules {
     [pscustomobject]$VersionInfo
   )
 
-  if ([System.IO.Path]::GetFileName($Path) -eq 'VERSIONING.md') {
-    return @(
-      [pscustomobject]@{
-        Name = 'current release tag'
-        Pattern = '(?m)(?<=^- Git tag: `)v[0-9]+\.[0-9]+\.[0-9]+(?=`\s*$)'
-        Expected = $VersionInfo.ReleaseTag
-      },
-      [pscustomobject]@{
-        Name = 'current app version'
-        Pattern = '(?m)(?<=^- App version: `)[0-9]+\.[0-9]+\.[0-9]+(?:\+[0-9]+)?(?=`\s*$)'
-        Expected = $VersionInfo.AppVersion
-      }
-    )
+  if ([System.IO.Path]::GetFileName($Path) -ne 'VERSIONING.md') {
+    throw "Unsupported release version document: $Path"
   }
-
   return @(
     [pscustomobject]@{
-      Name = 'current public release tag'
-      Pattern = '(?m)(?<=^- Current public release tag: `)v[0-9]+\.[0-9]+\.[0-9]+(?=`\s*$)'
+      Name = 'current release tag'
+      Pattern = '(?m)(?<=^- Git tag: `)v[0-9]+\.[0-9]+\.[0-9]+(?=`\s*$)'
       Expected = $VersionInfo.ReleaseTag
     },
     [pscustomobject]@{
-      Name = 'current pubspec version'
-      Pattern = '(?m)(?<=^- App version in `pubspec\.yaml`: `)[0-9]+\.[0-9]+\.[0-9]+(?:\+[0-9]+)?(?=`\s*$)'
+      Name = 'current app version'
+      Pattern = '(?m)(?<=^- App version: `)[0-9]+\.[0-9]+\.[0-9]+(?:\+[0-9]+)?(?=`\s*$)'
       Expected = $VersionInfo.AppVersion
     }
   )
@@ -207,15 +188,7 @@ function Sync-WebsiteReleaseConfig {
   $updatedText = $normalizedOriginal
 
   if ($updatedText -notmatch "(?m)^\s*appVersion:\s*'[^']+',\s*$") {
-    $updatedText = [regex]::Replace(
-      $updatedText,
-      "(?m)^(\s*githubRepo:\s*'[^']+',\s*)$",
-      "`${1}`n    appVersion: '$($versionInfo.AppVersion)',",
-      1
-    )
-  }
-  if ($updatedText -notmatch "(?m)^\s*appVersion:\s*'[^']+',\s*$") {
-    throw "Could not inject appVersion into $siteJsPath"
+    throw "Missing appVersion in $siteJsPath"
   }
 
   $updatedText = [regex]::Replace(

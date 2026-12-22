@@ -4,18 +4,37 @@
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Tutor1on1 personalized learning workspace.">
+  <meta name="description" content="Agent Tutor courses, conversations and progress.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Tutor1on1">
+  <meta name="apple-mobile-web-app-title" content="Agent Tutor">
   <meta name="theme-color" content="#0F766E">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
-  <title>Tutor1on1</title>
+  <title>Agent Tutor</title>
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #fff; }
+    #app-loading { position: fixed; inset: 0; z-index: 2147483647;
+      background: #fff; display: flex; align-items: center;
+      justify-content: center; gap: 12px; color: #30343b;
+      font: 16px system-ui, sans-serif; }
+    .loading-spinner { width: 24px; height: 24px; box-sizing: border-box;
+      border: 3px solid #e3e7eb; border-top-color: #0f766e; border-radius: 50%;
+      animation: loading-spin 0.8s linear infinite; }
+    @keyframes loading-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .loading-spinner { animation: none; }
+    }
+  </style>
 </head>
 <body>
+  <div id="app-loading" role="status" aria-live="polite">
+    <span class="loading-spinner" aria-hidden="true"></span>
+    <span id="loading-message">Loading...</span>
+  </div>
+  <noscript>JavaScript is required to load this app.</noscript>
   <script src="disable_flutter_service_worker.js"></script>
 </body>
 </html>

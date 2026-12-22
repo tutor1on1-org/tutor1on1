@@ -51,10 +51,9 @@
     },
   ]
   const releaseConfig = Object.freeze({
-    githubRepo: 'tutor1on1-org/tutor1on1',
-    appVersion: '1.0.65',
-    releaseTag: 'v1.0.65',
-    appUrl: 'https://www.tutor1on1.org/app/',
+    appVersion: '2.0.8',
+    releaseTag: 'v2.0.8',
+    appUrl: 'https://www.tutor1on1.org/agent/',
   })
   const languagesByCode = new Map(
     supportedLanguages.map((language) => [language.code, language])
@@ -111,6 +110,7 @@
       return false
     }
 
+    if (hasExplicitLanguagePrefix(pathname)) return false
     if (storedLanguage) {
       return true
     }
@@ -312,6 +312,7 @@
 
 
   function applyReleaseMetadata() {
+    document.querySelectorAll('[data-app-link]').forEach((node) => { node.href = releaseConfig.appUrl })
     document.querySelectorAll('[data-release-version]').forEach((node) => {
       node.textContent = releaseConfig.appVersion
     })

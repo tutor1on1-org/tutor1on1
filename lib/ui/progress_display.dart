@@ -1,22 +1,7 @@
 import 'package:flutter/material.dart';
 
-int resolveProgressDisplayPercent({
-  required bool lit,
-  required int easyPassedCount,
-  required int mediumPassedCount,
-  required int hardPassedCount,
-}) {
-  if (hardPassedCount > 0) {
-    return 100;
-  }
-  if (mediumPassedCount > 0) {
-    return 66;
-  }
-  if (easyPassedCount > 0) {
-    return 33;
-  }
-  return lit ? 100 : 0;
-}
+int resolveProgressDisplayPercent({required bool lit, required int percent}) =>
+    lit ? 100 : percent.clamp(0, 100);
 
 Color resolveProgressDisplayColor({
   required double ratio,

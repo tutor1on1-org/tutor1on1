@@ -3,49 +3,41 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tutor1on1/ui/progress_display.dart';
 
 void main() {
-  test('easy passed count renders one-third progress', () {
+  test('server weighted progress is preserved', () {
     expect(
       resolveProgressDisplayPercent(
         lit: false,
-        easyPassedCount: 1,
-        mediumPassedCount: 0,
-        hardPassedCount: 0,
+        percent: 25,
       ),
-      equals(33),
+      equals(25),
     );
   });
 
-  test('hard passed count renders full progress', () {
+  test('surplus progress is capped in the tree', () {
     expect(
       resolveProgressDisplayPercent(
         lit: false,
-        easyPassedCount: 0,
-        mediumPassedCount: 0,
-        hardPassedCount: 1,
+        percent: 150,
       ),
       equals(100),
     );
   });
 
-  test('medium passed count renders two-thirds progress', () {
+  test('medium weighted progress is preserved', () {
     expect(
       resolveProgressDisplayPercent(
         lit: false,
-        easyPassedCount: 0,
-        mediumPassedCount: 1,
-        hardPassedCount: 0,
+        percent: 50,
       ),
-      equals(66),
+      equals(50),
     );
   });
 
-  test('lit without passed counts still renders full progress', () {
+  test('earned completion remains full even with a stale percentage', () {
     expect(
       resolveProgressDisplayPercent(
         lit: true,
-        easyPassedCount: 0,
-        mediumPassedCount: 0,
-        hardPassedCount: 0,
+        percent: 66,
       ),
       equals(100),
     );

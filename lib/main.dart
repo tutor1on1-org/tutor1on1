@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
+import 'agent/app.dart';
 
-import 'app_bootstrap.dart';
-import 'ui/widgets/restart_widget.dart';
-
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(
-    RestartWidget(
-      child: const AppBootstrap(),
-    ),
-  );
+  runApp(const AgentApp());
 }

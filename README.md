@@ -1,63 +1,55 @@
-# Tutor1on1 Web Client
+# Tutor1on1 · Agent Tutor
 
-This repository is the client-only open-source snapshot of Tutor1on1, a Flutter Web application for Chrome. It lets users inspect the shipped client, network behavior, browser storage, and release inputs without exposing the private backend repository.
+This repository contains the Flutter web client and the eight-language website for [Tutor1on1](https://www.tutor1on1.org/). The [live app](https://www.tutor1on1.org/agent/) runs in Chrome. This snapshot corresponds to version **2.0.8**.
 
-## Scope
+Students study courses, ask questions, practise, and review saved mistakes. Teachers manage courses, enrolment, and progress. The server runs the tutor and stores learning records. The client displays server state, keeps sign-in information and view preferences in the browser, and sends commands to the API.
 
-Included:
+## Contribute
 
-- Flutter application code under `lib/`
-- Browser bootstrap and pinned Drift assets under `web/`
-- Localized marketing pages under `website/`
-- Tests under `test/` and non-live `integration_test/` paths
-- Bundled course and prompt assets under `assets/`
+1. Fork this repository and create a branch from `main` in your fork.
+2. Make a focused change. Start in [lib/agent](lib/agent) for the app or [website/content.json](website/content.json) for website text.
+3. Run the relevant checks below. Include the steps you tested and screenshots for visible changes. Remove personal data from any examples.
+4. Open a pull request against [tutor1on1-org/tutor1on1](https://github.com/tutor1on1-org/tutor1on1) on `main`. Describe the problem and the expected behaviour.
 
-Excluded:
+Maintainers review contributions for integration into the application. Publishing a snapshot or merging a pull request does not deploy the service.
 
-- Backend source under `remote/`
-- Host-bound live diagnostics and account configuration
-- Private deploy scripts, runbooks, secrets, logs, databases, and build outputs
+## Run and check the client
 
-## Runtime Model
+Use Flutter with web support and Chrome. This snapshot was tested with Flutter 3.38.7. Run these commands from the repository root.
 
-- Chrome loads the app from `https://www.tutor1on1.org/app/`.
-- Drift stores local data in browser-supported SQLite/WASM storage.
-- Auth uses the official API at `https://api.tutor1on1.org` with bearer tokens.
-- Course, session, progress, and mistake-book data synchronize with the server.
-- Optional LLM, TTS, and STT integrations use the provider configuration selected by the user.
-- For OpenAI Codex (ChatGPT OAuth), OpenAI authorization runs in Chrome, while fixed authenticated routes at `https://api.tutor1on1.org` transiently relay the OpenAI access token/account ID, model catalog, and tutor prompt/response traffic because the ChatGPT Codex backend does not accept direct browser CORS calls; the relay does not persist or log those credentials or content.
-
-The client does not contain hardcoded service credentials, an offline admin password, or an authentication fallback.
-
-## Build
-
-```powershell
+```sh
 flutter pub get
-powershell -ExecutionPolicy Bypass -File scripts/validate_web_shell.ps1
 flutter analyze --no-pub
 flutter test --no-pub
-flutter build web --release --base-href /app/ --pwa-strategy=none --no-pub
 ```
 
-Override the backend only for an intentional non-production build:
+The tests run without a live account. The backend is private. For local development, point the client at a compatible test API you control. Replace the example address with your test endpoint.
 
-```powershell
-flutter build web --release --base-href /app/ --pwa-strategy=none --dart-define=AUTH_BASE_URL=https://example.com
+```sh
+flutter run -d chrome --dart-define=AUTH_BASE_URL=http://localhost:8080
 ```
 
-## Releases
+Without an override the client uses the live API. Signing in can end another session, and actions can change real learning records. Never commit credentials or include them in issue reports.
 
-- Current public release tag: `v1.0.65`
-- App version in `pubspec.yaml`: `1.0.65`
+To validate the web shell with PowerShell 7 and build the release client, run the following commands.
 
-The canonical private release wrapper validates the source, builds and boots one service-worker-free candidate, verifies production CORS, publishes source refs only after those gates pass, installs that exact attested candidate under an immutable versioned directory, and atomically promotes `/app/`; only the small launcher revalidates, while gzip-compressed runtime files use one-year immutable release URLs, and failed live verification restores the prior release.
+```sh
+pwsh -NoProfile -File scripts/validate_web_shell.ps1
+flutter build web --release --base-href /agent/ --pwa-strategy=none --no-web-resources-cdn --no-pub
+```
 
-Open the public app at `https://www.tutor1on1.org/app/`; every release is served from an immutable web candidate.
+## Edit the website
 
-## Trust And Verification
+Edit [website/content.json](website/content.json) or [the renderer](scripts/render_website.py). Use Python 3 to regenerate the pages, check the output, and preview the site at [localhost](http://localhost:8000/).
 
-A release should identify the exact source tag, commit, immutable deployment id, build command, and pinned `drift_worker.js` plus `sqlite3.wasm` hashes. See `VERSIONING.md` and `CHANGELOG.md`.
+```sh
+python3 scripts/render_website.py
+python3 scripts/render_website.py --check
+python3 -m http.server 8000 --bind 127.0.0.1 --directory website
+```
 
-## License
+Include regenerated pages in your pull request.
 
-Apache-2.0. See `LICENSE`.
+## Source and licence
+
+See [VERSIONING.md](VERSIONING.md) for the snapshot and [CHANGELOG.md](CHANGELOG.md) for changes. The application code uses the [Apache License 2.0](LICENSE). Teachers retain rights to their course materials.

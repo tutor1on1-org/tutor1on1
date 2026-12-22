@@ -1,30 +1,64 @@
+import 'dart:async';
+
 import 'package:http/http.dart' as http;
 
-import 'transport_retry_policy.dart';
+import 'startup_timing.dart';
 
-typedef FirstPartyApiHttpClientFactory = http.Client Function();
+class FirstPartyMetadataTimeout implements Exception {
+  FirstPartyMetadataTimeout(this.path, this.timeout);
 
-http.Client buildFirstPartyApiHttpClient({
-  required bool allowInsecureTls,
-}) {
-  if (allowInsecureTls) {
-    throw UnsupportedError(
-      'Chrome does not allow applications to bypass TLS validation.',
-    );
-  }
-  return http.Client();
+  final String path;
+  final Duration timeout;
+
+  @override
+  String toString() =>
+      'Request to $path exceeded ${timeout.inSeconds} seconds and was cancelled.';
 }
 
-bool isFreshFirstPartyApiClientRetryableError(Object error) {
-  final message = error.toString();
-  if (isRetryableTransportException(error)) {
-    return true;
-  }
-  return message.contains('Failed host lookup') ||
-      message.contains('No address associated with hostname') ||
-      message.contains('Connection reset') ||
-      message.contains('Connection closed') ||
-      message.contains('Software caused connection abort') ||
-      message.contains('errno = 7') ||
-      message.contains('errno = 11001');
+Future<http.Response> sendFirstPartyMetadataRequest({
+  required http.Client client,
+  required String method,
+  required Uri uri,
+  Map<String, String>? headers,
+  String? body,
+  Duration timeout = const Duration(seconds: 15),
+}) {
+  return StartupTiming.measure('http.$method.${uri.path}', () async {
+    final abort = Completer<void>();
+    final request =
+        http.AbortableRequest(method, uri, abortTrigger: abort.future);
+    if (headers != null) request.headers.addAll(headers);
+    if (body != null) request.body = body;
+    final timer = Timer(timeout, () => abort.complete());
+    try {
+      // Await transport cancellation so timed-out requests release resources.
+      return await http.Response.fromStream(await client.send(request));
+    } on http.RequestAbortedException {
+      throw FirstPartyMetadataTimeout(uri.path, timeout);
+    } finally {
+      timer.cancel();
+    }
+  });
+}
+
+Future<http.Response> sendFirstPartyMultipartRequest({
+  required http.Client client,
+  required Uri uri,
+  required void Function(http.MultipartRequest request) configure,
+  Duration timeout = const Duration(minutes: 2),
+}) {
+  return StartupTiming.measure('http.POST.${uri.path}', () async {
+    final abort = Completer<void>();
+    final request =
+        http.AbortableMultipartRequest('POST', uri, abortTrigger: abort.future);
+    configure(request);
+    final timer = Timer(timeout, abort.complete);
+    try {
+      return await http.Response.fromStream(await client.send(request));
+    } on http.RequestAbortedException {
+      throw FirstPartyMetadataTimeout(uri.path, timeout);
+    } finally {
+      timer.cancel();
+    }
+  });
 }

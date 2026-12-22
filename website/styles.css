@@ -893,3 +893,12 @@ h3 {
     grid-template-columns: 1fr;
   }
 }
+
+/* Agent Tutor: show the current application alongside the introduction. */
+.agent-hero {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center;padding:58px 0 46px;}
+.agent-hero h1 {font-size:clamp(32px,3.8vw,54px);line-height:1.12;}
+.agent-hero .product-shot {margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);background:white;}
+.agent-hero .product-shot img {width:100%;height:auto;object-fit:contain;}
+.content-block p {line-height:1.8;max-width:85ch;color:var(--ink-soft);}
+.footer {gap:18px;flex-wrap:wrap;}
+@media(max-width:800px){.agent-hero{grid-template-columns:1fr;padding:28px 0;gap:24px;}.agent-hero h1{font-size:36px;}.topnav{flex-wrap:wrap;}.screenshot-grid{grid-template-columns:1fr;}}
