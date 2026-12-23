@@ -395,7 +395,9 @@ class SettingsPage extends StatelessWidget {
               'model': tr(context, 'Model', '模型'),
               'effort': tr(context, 'Reasoning effort', '推理强度')
             };
-            final effective = v['effective'] as Json? ?? {};
+            final effective = kind == 'preferences'
+                ? {'model': api.defaultModel, 'effort': api.defaultEffort}
+                : v['effective'] as Json? ?? {};
             return ListView(padding: const EdgeInsets.all(24), children: [
               if (kind == 'preferences')
                 SwitchListTile(
@@ -427,27 +429,15 @@ class SettingsPage extends StatelessWidget {
                             Field(name, labels[name]!,
                                 value: text(settings[name]).isNotEmpty
                                     ? text(settings[name])
-                                    : name == 'model'
-                                        ? 'gpt-5.6-luna'
-                                        : name == 'effort'
-                                            ? 'max'
-                                            : '',
+                                    : kind == 'preferences'
+                                        ? text(effective[name])
+                                        : '',
                                 lines: kind == 'profile' ? 4 : 1,
                                 number: kind == 'pass_rule',
                                 options: name == 'model'
-                                    ? [
-                                        'gpt-5.6-luna',
-                                        'gpt-5.6-sol',
-                                        'gpt-5.6-terra'
-                                      ]
+                                    ? api.models
                                     : name == 'effort'
-                                        ? [
-                                            'low',
-                                            'medium',
-                                            'high',
-                                            'xhigh',
-                                            'max'
-                                          ]
+                                        ? api.efforts
                                         : null)
                           ]);
                           if (edited != null) {

@@ -45,6 +45,15 @@ class AgentApi extends ChangeNotifier {
   String? _refresh;
   String? _device;
   Json? profile;
+  List<String> get models =>
+      (profile?['models'] as List?)?.cast<String>() ??
+      const ['gpt-6-luna', 'gpt-5.6-luna', 'gpt-5.6-sol', 'gpt-5.6-terra'];
+  List<String> get efforts =>
+      (profile?['efforts'] as List?)?.cast<String>() ??
+      const ['low', 'medium', 'high', 'xhigh', 'max'];
+  String get defaultModel => profile?['default_model'] ?? models.first;
+  String get defaultEffort => profile?['default_effort'] ?? 'medium';
+
   Json studyMode = {};
   Future<void>? _refreshing;
   int _epoch = 0;

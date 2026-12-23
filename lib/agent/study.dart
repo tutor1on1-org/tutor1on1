@@ -334,8 +334,8 @@ class _ConversationPageState extends State<ConversationPage>
           'action': action,
           'text': input.text.trim(),
           'question_id': action == 'answer' ? state['question_id'] : null,
-          'model': preferences['model'] ?? 'gpt-5.6-luna',
-          'effort': preferences['effort'] ?? 'max',
+          'model': preferences['model'] ?? widget.api.defaultModel,
+          'effort': preferences['effort'] ?? widget.api.defaultEffort,
           'mistake_ids': widget.mistakeIds
         };
     setState(() {
